@@ -21,7 +21,7 @@
         }
 
         .container {
-            max-width: 1400px;
+            max-width: 1600px;
             margin: 0 auto;
             background: #ffffff;
             border-radius: 20px;
@@ -120,11 +120,67 @@
             font-weight: 600;
             cursor: pointer;
             transition: all 0.3s ease;
+            margin: 0 10px;
         }
 
         .upload-btn:hover {
             transform: translateY(-3px);
             box-shadow: 0 15px 35px rgba(14, 165, 233, 0.4);
+        }
+
+        .batch-info {
+            background: #e0f2fe;
+            padding: 20px;
+            border-radius: 12px;
+            margin: 20px 0;
+            border-left: 4px solid #0ea5e9;
+        }
+
+        .batch-info h4 {
+            color: #0369a1;
+            margin-bottom: 8px;
+        }
+
+        .file-list {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+            gap: 10px;
+            margin-top: 15px;
+        }
+
+        .file-item {
+            background: white;
+            padding: 10px;
+            border-radius: 8px;
+            border: 1px solid #bae6fd;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .file-status {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            background: #94a3b8;
+        }
+
+        .file-status.processing {
+            background: #f59e0b;
+            animation: pulse 1s infinite;
+        }
+
+        .file-status.success {
+            background: #10b981;
+        }
+
+        .file-status.error {
+            background: #ef4444;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.5; }
         }
 
         .section-title {
@@ -193,6 +249,29 @@
             font-weight: 500;
         }
 
+        .parsing-confidence {
+            float: right;
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: 600;
+        }
+
+        .confidence-high {
+            background: #dcfce7;
+            color: #166534;
+        }
+
+        .confidence-medium {
+            background: #fef3c7;
+            color: #92400e;
+        }
+
+        .confidence-low {
+            background: #fee2e2;
+            color: #991b1b;
+        }
+
         .listing-details {
             display: grid;
             grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
@@ -205,6 +284,7 @@
             border-radius: 12px;
             border-left: 4px solid #0ea5e9;
             transition: all 0.3s ease;
+            position: relative;
         }
 
         .detail-item:hover {
@@ -226,6 +306,19 @@
             font-size: 1.1rem;
             font-weight: 600;
         }
+
+        .data-quality {
+            position: absolute;
+            top: 8px;
+            right: 8px;
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+        }
+
+        .quality-high { background: #10b981; }
+        .quality-medium { background: #f59e0b; }
+        .quality-low { background: #ef4444; }
 
         .export-section {
             background: linear-gradient(135deg, #f0f9ff 0%, #e0f2fe 100%);
@@ -299,6 +392,22 @@
         .loading p {
             color: #b45309;
             font-size: 1rem;
+        }
+
+        .progress-bar {
+            width: 100%;
+            height: 8px;
+            background: #fed7aa;
+            border-radius: 4px;
+            margin: 15px 0;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #f59e0b, #d97706);
+            width: 0%;
+            transition: width 0.3s ease;
         }
 
         .error {
@@ -413,30 +522,68 @@
             font-weight: 700;
             color: #065f46;
         }
+
+        .parsing-stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 15px;
+            margin-top: 20px;
+        }
+
+        .parsing-stat {
+            text-align: center;
+            padding: 15px;
+            background: white;
+            border-radius: 8px;
+            border: 1px solid #e2e8f0;
+        }
+
+        .parsing-stat-number {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: #0ea5e9;
+        }
+
+        .parsing-stat-label {
+            font-size: 0.8rem;
+            color: #64748b;
+            text-transform: uppercase;
+            margin-top: 5px;
+        }
     </style>
 </head>
 <body>
     <div class="container">
         <div class="header">
             <h1>Real Estate Listing Parser</h1>
-            <p>Drop your PDF flyers and get instant CSV data extraction</p>
+            <p>Batch process multiple PDF flyers with enhanced data extraction</p>
         </div>
 
         <div class="content">
             <div class="upload-section" id="uploadSection">
-                <div class="upload-icon">📄</div>
+                <div class="upload-icon">📁</div>
                 <h3>Drop Your PDF Files Here</h3>
-                <p>Automatic parsing starts immediately when you upload or drag files</p>
+                <p>Upload single files or entire batches - automatic parsing with advanced data extraction</p>
                 <input type="file" id="fileInput" multiple accept=".pdf" />
                 <button class="upload-btn" onclick="document.getElementById('fileInput').click()">
-                    Select PDF Files
+                    📄 Select PDF Files
+                </button>
+                <button class="upload-btn" onclick="document.getElementById('fileInput').setAttribute('webkitdirectory', ''); document.getElementById('fileInput').click();">
+                    📁 Select Folder
                 </button>
             </div>
 
             <div class="loading" id="loading">
                 <div class="spinner"></div>
                 <h3>Processing Your PDFs</h3>
-                <p>Extracting property data and calculating metrics...</p>
+                <p id="loadingText">Extracting property data and calculating metrics...</p>
+                <div class="progress-bar">
+                    <div class="progress-fill" id="progressFill"></div>
+                </div>
+                <div id="batchInfo" class="batch-info" style="display: none;">
+                    <h4>Batch Processing Status</h4>
+                    <div id="fileList" class="file-list"></div>
+                </div>
             </div>
 
             <div id="errorContainer"></div>
@@ -458,6 +605,7 @@
 
     <script>
         let parsedListings = [];
+        let fileProcessingStatus = {};
         
         // Set up PDF.js worker
         pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
@@ -466,6 +614,10 @@
         const fileInput = document.getElementById('fileInput');
         const uploadSection = document.getElementById('uploadSection');
         const loading = document.getElementById('loading');
+        const loadingText = document.getElementById('loadingText');
+        const progressFill = document.getElementById('progressFill');
+        const batchInfo = document.getElementById('batchInfo');
+        const fileList = document.getElementById('fileList');
         const listingsContainer = document.getElementById('listingsContainer');
         const exportSection = document.getElementById('exportSection');
         const exportBtn = document.getElementById('exportBtn');
@@ -499,13 +651,27 @@
         });
 
         async function handleFiles(files) {
+            // Filter only PDF files
+            const pdfFiles = Array.from(files).filter(file => file.type === 'application/pdf' || file.name.toLowerCase().endsWith('.pdf'));
+            
+            if (pdfFiles.length === 0) {
+                showError('No PDF files found. Please select PDF files only.');
+                return;
+            }
+
             loading.classList.add('show');
             uploadSection.style.display = 'none';
             errorContainer.innerHTML = '';
             debugContainer.innerHTML = '';
             
+            // Show batch info for multiple files
+            if (pdfFiles.length > 1) {
+                batchInfo.style.display = 'block';
+                setupBatchProcessing(pdfFiles);
+            }
+            
             try {
-                await parseFiles(files);
+                await parseFiles(pdfFiles);
                 loading.classList.remove('show');
                 if (parsedListings.length > 0) {
                     exportSection.style.display = 'block';
@@ -523,12 +689,46 @@
             }
         }
 
+        function setupBatchProcessing(files) {
+            fileList.innerHTML = '';
+            fileProcessingStatus = {};
+            
+            files.forEach(file => {
+                const fileItem = document.createElement('div');
+                fileItem.className = 'file-item';
+                fileItem.innerHTML = `
+                    <div class="file-status" id="status-${file.name}"></div>
+                    <span>${file.name}</span>
+                `;
+                fileList.appendChild(fileItem);
+                fileProcessingStatus[file.name] = 'pending';
+            });
+        }
+
+        function updateFileStatus(filename, status) {
+            const statusElement = document.getElementById('status-' + filename);
+            if (statusElement) {
+                statusElement.className = 'file-status ' + status;
+                fileProcessingStatus[filename] = status;
+            }
+        }
+
+        function updateProgress(current, total) {
+            const percentage = (current / total) * 100;
+            progressFill.style.width = percentage + '%';
+            loadingText.textContent = `Processing file ${current} of ${total}...`;
+        }
+
         async function parseFiles(files) {
             parsedListings = [];
             let allText = '';
+            let processedCount = 0;
 
             for (let file of files) {
                 try {
+                    updateFileStatus(file.name, 'processing');
+                    updateProgress(processedCount + 1, files.length);
+                    
                     console.log('Processing file:', file.name);
                     const arrayBuffer = await file.arrayBuffer();
                     const pdf = await pdfjsLib.getDocument(arrayBuffer).promise;
@@ -541,20 +741,25 @@
                         pdfText += pageText + '\n';
                     }
                     
+                    // Enhanced text preprocessing
+                    pdfText = preprocessText(pdfText);
                     allText += '\n=== ' + file.name + ' ===\n' + pdfText + '\n';
                     
                     const listing = parsePropertyFromText(pdfText, file.name);
                     if (listing) {
                         parsedListings.push(listing);
+                        updateFileStatus(file.name, 'success');
                         console.log('Successfully parsed listing from', file.name, listing);
                     } else {
+                        updateFileStatus(file.name, 'error');
                         console.log('No listing data found in', file.name);
-                        showError('Could not extract property data from ' + file.name + '. Please check the PDF format.');
                     }
                 } catch (error) {
+                    updateFileStatus(file.name, 'error');
                     console.error('Error processing', file.name, error);
                     showError('Error processing ' + file.name + ': ' + error.message);
                 }
+                processedCount++;
             }
 
             showDebugInfo(allText);
@@ -565,38 +770,48 @@
             }
         }
 
+        function preprocessText(text) {
+            // Enhanced text preprocessing for better parsing
+            return text
+                .replace(/\s+/g, ' ') // Normalize whitespace
+                .replace(/([a-z])([A-Z])/g, '$1 $2') // Add spaces between camelCase
+                .replace(/(\d+)([A-Za-z])/g, '$1 $2') // Add spaces between numbers and letters
+                .replace(/([A-Za-z])(\d+)/g, '$1 $2') // Add spaces between letters and numbers
+                .replace(/([.,!?;])([A-Za-z])/g, '$1 $2') // Add spaces after punctuation
+                .replace(/\n+/g, '\n') // Normalize line breaks
+                .trim();
+        }
+
         function parsePropertyFromText(text, filename) {
             try {
                 console.log('Parsing text from:', filename);
                 console.log('Text length:', text.length);
-                console.log('First 500 chars:', text.substring(0, 500));
                 
                 const listing = {
                     name: extractPropertyName(text, filename),
                     address: extractAddress(text),
-                    shellSF: extractSquareFootage(text, 'shell') || extractSquareFootage(text, 'total'),
-                    officeSF: extractSquareFootage(text, 'office') || 0,
-                    shellRate: extractRate(text),
+                    shellSF: extractSquareFootage(text, 'shell'),
+                    officeSF: extractSquareFootage(text, 'office'),
+                    shellRate: extractRate(text, 'shell'),
                     officeRate: extractRate(text, 'office'),
                     opEx: extractOpEx(text),
                     dockGrade: extractDockGrade(text),
                     clearHeight: extractClearHeight(text),
-                    notes: extractNotes(text)
+                    notes: extractNotes(text),
+                    confidence: 0,
+                    source: filename
                 };
 
-                console.log('Parsed listing details:', {
-                    name: listing.name,
-                    address: listing.address,
-                    shellSF: listing.shellSF,
-                    officeSF: listing.officeSF,
-                    shellRate: listing.shellRate
-                });
+                // Calculate parsing confidence
+                listing.confidence = calculateConfidence(listing, text);
                 
-                if ((listing.shellSF && listing.shellSF > 0) || (listing.name && listing.name !== filename && listing.name.length > 3)) {
+                console.log('Parsed listing details:', listing);
+                
+                if (listing.confidence > 0.3 || (listing.shellSF && listing.shellSF > 0)) {
                     return listing;
                 }
                 
-                console.log('No meaningful data found in', filename);
+                console.log('Low confidence or no data found in', filename);
                 return null;
             } catch (error) {
                 console.error('Error parsing property from', filename, error);
@@ -604,144 +819,275 @@
             }
         }
 
+        function calculateConfidence(listing, text) {
+            let score = 0;
+            const maxScore = 10;
+            
+            // Name quality
+            if (listing.name && listing.name !== listing.source && listing.name.length > 5) score += 1;
+            
+            // Address quality
+            if (listing.address && listing.address !== 'Address not found' && listing.address.length > 15) score += 1.5;
+            
+            // Square footage
+            if (listing.shellSF && listing.shellSF > 1000) score += 2;
+            if (listing.officeSF && listing.officeSF > 0) score += 0.5;
+            
+            // Rates
+            if (listing.shellRate && listing.shellRate > 0) score += 2;
+            if (listing.officeRate && listing.officeRate > 0) score += 0.5;
+            
+            // Other details
+            if (listing.dockGrade && listing.dockGrade !== 'Not specified') score += 1;
+            if (listing.clearHeight && listing.clearHeight !== 'Not specified') score += 0.5;
+            if (listing.opEx && listing.opEx > 0) score += 1;
+            
+            return Math.min(score / maxScore, 1);
+        }
+
         function extractPropertyName(text, filename) {
-            const namePatterns = [
-                /^([A-Z][A-Za-z\s&-]+(?:CENTER|PARK|BUILDING|PLAZA|COMMONS|DISTRIBUTION|COMMERCE|INDUSTRIAL|WAREHOUSE))/im,
-                /([A-Z][A-Za-z\s&-]+(?:CENTER|PARK|BUILDING|PLAZA|COMMONS|DISTRIBUTION|COMMERCE|INDUSTRIAL))[^\n]*(?:FOR\s+LEASE|AVAILABLE|SUBLEASE)/i,
-                /(PROLOGIS\s+[A-Z0-9\s]+)/i,
-                /([A-Z]+\s+\d+|STOCKYARDS|KITTRIDGE|PROLOGIS)/i,
-                /([A-Z][A-Za-z\s]+(?:DISTRIBUTION|COMMERCE|INDUSTRIAL|WAREHOUSE)[A-Za-z\s]*)/i
-            ];
-
-            for (const pattern of namePatterns) {
-                const match = text.match(pattern);
-                if (match) {
-                    let name = (match[1] || match[0]).trim();
-                    name = name.replace(/\s+/g, ' ').replace(/FOR\s+LEASE.*$/i, '').trim();
-                    if (name.length > 3 && name.length < 100) {
-                        console.log('Found property name:', name);
-                        return name;
+            // Enhanced property name extraction with multiple strategies
+            const strategies = [
+                // Strategy 1: Look for title-case property names
+                () => {
+                    const patterns = [
+                        /([A-Z][a-z]+\s+[A-Z][a-z]+(?:\s+[A-Z][a-z]+)*(?:\s+(?:CENTER|PARK|BUILDING|PLAZA|COMMONS|DISTRIBUTION|COMMERCE|INDUSTRIAL|WAREHOUSE)))/i,
+                        /(PROLOGIS\s+[A-Z0-9]+(?:\s+\d+)?)/i,
+                        /([A-Z]+\s+\d+)/,
+                        /(STOCKYARDS|KITTRIDGE|DISTRIBUTION|COMMERCE)(?:\s+[A-Z][a-z\s]*)?/i
+                    ];
+                    
+                    for (const pattern of patterns) {
+                        const match = text.match(pattern);
+                        if (match) {
+                            let name = match[1].trim();
+                            if (name.length > 3 && name.length < 100) {
+                                return name;
+                            }
+                        }
                     }
+                    return null;
+                },
+                
+                // Strategy 2: Look in document headers/titles
+                () => {
+                    const lines = text.split('\n').slice(0, 20);
+                    for (const line of lines) {
+                        const cleaned = line.trim();
+                        if (cleaned.length > 5 && cleaned.length < 60 && 
+                            /[A-Z]/.test(cleaned) && 
+                            !cleaned.includes('FOR LEASE') && 
+                            !cleaned.includes('AVAILABLE') && 
+                            !cleaned.includes('SF') &&
+                            !cleaned.includes('$') &&
+                            !/^\d+/.test(cleaned) &&
+                            !cleaned.includes('CONTACT') &&
+                            !cleaned.includes('BROKER')) {
+                            return cleaned;
+                        }
+                    }
+                    return null;
+                },
+                
+                // Strategy 3: Extract from address context
+                () => {
+                    const addressMatch = text.match(/([A-Z][a-z\s]+)[\s\n]+\d+\s+[NSEW]?\s*[\w\s]+(?:Ave|St|Rd|Dr|Way)/i);
+                    if (addressMatch && addressMatch[1].trim().length > 3) {
+                        return addressMatch[1].trim();
+                    }
+                    return null;
+                }
+            ];
+            
+            for (const strategy of strategies) {
+                const result = strategy();
+                if (result) {
+                    console.log('Found property name:', result);
+                    return result;
                 }
             }
-
-            const lines = text.split('\n').slice(0, 15);
-            for (const line of lines) {
-                const cleaned = line.trim();
-                if (cleaned.length > 5 && cleaned.length < 60 && 
-                    /[A-Z]/.test(cleaned) && 
-                    !cleaned.includes('FOR LEASE') && 
-                    !cleaned.includes('AVAILABLE') && 
-                    !cleaned.includes('SF') &&
-                    !cleaned.includes('$') &&
-                    !/^\d+/.test(cleaned)) {
-                    console.log('Found property name from lines:', cleaned);
-                    return cleaned;
-                }
-            }
-
+            
             console.log('No property name found, using filename');
             return filename.replace('.pdf', '').replace(/[_-]/g, ' ');
         }
 
         function extractAddress(text) {
-            const addressPatterns = [
-                /(\d+[\w\s]+(?:Ave|Avenue|St|Street|Rd|Road|Dr|Drive|Blvd|Boulevard|Way|Pkwy|Parkway|Lane|Ln)[^,\n]*,\s*[A-Za-z\s]+,?\s*[A-Z]{2}(?:\s+\d{5})?)/i,
-                /(\d+\s+[NSEW]{1,2}\s+[\w\s]+(?:Ave|Avenue|St|Street|Rd|Road|Dr|Drive|Blvd|Boulevard|Way|Pkwy|Parkway|Lane|Ln)[^,\n]*)/i,
-                /(\d+\s+[\w\s]+(?:Ave|Avenue|St|Street|Rd|Road|Dr|Drive|Blvd|Boulevard|Way|Pkwy|Parkway|Lane|Ln))/i,
-                /([\d\w\s]+(?:Ave|St|Rd|Dr|Way|Pkwy)[^,\n]*Portland[^,\n]*OR)/i
+            // Enhanced address extraction with multiple patterns and fallbacks
+            const strategies = [
+                // Strategy 1: Full addresses with state/zip
+                () => {
+                    const pattern = /(\d+[\w\s]+(?:Ave|Avenue|St|Street|Rd|Road|Dr|Drive|Blvd|Boulevard|Way|Pkwy|Parkway|Lane|Ln)[^,\n]*,\s*[A-Za-z\s]+,?\s*[A-Z]{2}(?:\s+\d{5})?)/i;
+                    const match = text.match(pattern);
+                    if (match) return match[1].trim();
+                    return null;
+                },
+                
+                // Strategy 2: Addresses with directionals (Portland area)
+                () => {
+                    const pattern = /(\d+\s+[NSEW]{1,2}\s+[\w\s]+(?:Ave|Avenue|St|Street|Rd|Road|Dr|Drive|Blvd|Boulevard|Way|Pkwy|Parkway|Lane|Ln)[^,\n]*)/i;
+                    const match = text.match(pattern);
+                    if (match) return match[1].trim();
+                    return null;
+                },
+                
+                // Strategy 3: Simple street addresses
+                () => {
+                    const pattern = /(\d+\s+[\w\s]{3,30}(?:Ave|Avenue|St|Street|Rd|Road|Dr|Drive|Blvd|Boulevard|Way|Pkwy|Parkway|Lane|Ln))/i;
+                    const match = text.match(pattern);
+                    if (match && match[1].length < 80) return match[1].trim();
+                    return null;
+                },
+                
+                // Strategy 4: Portland specific
+                () => {
+                    const pattern = /([\d\w\s]{10,50}Portland[^,\n]*OR)/i;
+                    const match = text.match(pattern);
+                    if (match) return match[1].trim();
+                    return null;
+                }
             ];
-
-            for (const pattern of addressPatterns) {
-                const match = text.match(pattern);
-                if (match) {
-                    let address = match[1].trim();
-                    address = address.replace(/\s+/g, ' ').replace(/,$/, '');
-                    if (address.length > 10 && address.length < 200) {
-                        console.log('Found address:', address);
-                        return address;
-                    }
+            
+            for (const strategy of strategies) {
+                const result = strategy();
+                if (result && result.length > 10 && result.length < 200) {
+                    const cleaned = result.replace(/\s+/g, ' ').replace(/,$/, '');
+                    console.log('Found address:', cleaned);
+                    return cleaned;
                 }
             }
-
+            
             console.log('No address found');
             return 'Address not found';
         }
 
         function extractSquareFootage(text, type) {
-            const typePatterns = {
+            // Enhanced square footage extraction with multiple strategies
+            const strategies = {
                 'shell': [
-                    /(\d{1,3}(?:,\d{3})*)\s*SF[^\w]*(?:shell|warehouse|industrial|available|total)/i,
-                    /(?:shell|warehouse|industrial|available|total)[^\d]*(\d{1,3}(?:,\d{3})*)\s*SF/i,
-                    /(\d{1,3}(?:,\d{3})*)\s*SF/i,
-                    /building[\s\w]*?(\d{1,3}(?:,\d{3})*)\s*SF/i,
-                    /total[\s\w]*?(\d{1,3}(?:,\d{3})*)\s*SF/i
+                    // Primary patterns for shell/warehouse space
+                    () => {
+                        const patterns = [
+                            /(\d{1,3}(?:,\d{3})*)\s*SF\s*(?:shell|warehouse|industrial|available|total)/i,
+                            /(?:shell|warehouse|industrial|total|available)[\s\w]*?(\d{1,3}(?:,\d{3})*)\s*SF/i,
+                            /(\d{2,3}(?:,\d{3})*)\s*SF(?!\s*office)/i, // Large numbers not followed by "office"
+                            /building[\s\w]*?(\d{1,3}(?:,\d{3})*)\s*SF/i
+                        ];
+                        
+                        for (const pattern of patterns) {
+                            const match = text.match(pattern);
+                            if (match) {
+                                const number = parseInt(match[1].replace(/,/g, ''));
+                                if (number >= 5000 && number <= 1000000) return number;
+                            }
+                        }
+                        return null;
+                    },
+                    
+                    // Fallback: largest reasonable number
+                    () => {
+                        const allNumbers = text.match(/(\d{2,3}(?:,\d{3})*)\s*SF/gi);
+                        if (allNumbers) {
+                            const numbers = allNumbers.map(match => {
+                                const num = parseInt(match.replace(/[,SF\s]/gi, ''));
+                                return num >= 5000 && num <= 1000000 ? num : null;
+                            }).filter(n => n !== null);
+                            
+                            if (numbers.length > 0) {
+                                return Math.max(...numbers);
+                            }
+                        }
+                        return null;
+                    }
                 ],
+                
                 'office': [
-                    /(\d{1,3}(?:,\d{3})*)\s*SF[^\w]*office/i,
-                    /office[^\d]*(\d{1,3}(?:,\d{3})*)\s*SF/i,
-                    /(\d{1,4})\s*SF[^\w]*office/i
-                ],
-                'total': [
-                    /(\d{2,3}(?:,\d{3})*)\s*SF/i,
-                    /(?:total|building|available)[^\d]*(\d{1,3}(?:,\d{3})*)\s*SF/i
+                    // Office space patterns
+                    () => {
+                        const patterns = [
+                            /(\d{1,3}(?:,\d{3})*)\s*SF\s*office/i,
+                            /office[\s\w]*?(\d{1,3}(?:,\d{3})*)\s*SF/i,
+                            /(\d{1,4})\s*SF\s*office/i
+                        ];
+                        
+                        for (const pattern of patterns) {
+                            const match = text.match(pattern);
+                            if (match) {
+                                const number = parseInt(match[1].replace(/,/g, ''));
+                                if (number >= 100 && number <= 50000) return number;
+                            }
+                        }
+                        return 0; // Default to 0 for office space if not found
+                    }
                 ]
             };
-
-            const patterns = typePatterns[type] || typePatterns['total'];
             
+            const typeStrategies = strategies[type] || strategies['shell'];
+            
+            for (const strategy of typeStrategies) {
+                const result = strategy();
+                if (result !== null) {
+                    console.log('Found', type, 'SF:', result);
+                    return result;
+                }
+            }
+            
+            console.log('No', type, 'square footage found');
+            return type === 'office' ? 0 : null;
+        }
+
+        function extractRate(text, type = 'shell') {
+            // Enhanced rate extraction with context awareness
+            const patterns = [
+                // Direct rate patterns
+                /\$(\d+\.?\d*)\s*(?:\/\s*SF|per\s*SF|SF)/i,
+                /rate[\s:]*\$(\d+\.?\d*)/i,
+                /lease[\s:]*\$(\d+\.?\d*)/i,
+                /sublease[\s:]*\$(\d+\.?\d*)/i,
+                /(\d+\.?\d*)\s*(?:\/\s*SF|per\s*SF)/i,
+                
+                // Context-specific patterns
+                /monthly[\s\w]*\$(\d+\.?\d*)/i,
+                /rent[\s:]*\$(\d+\.?\d*)/i
+            ];
+
             for (const pattern of patterns) {
-                const matches = text.match(pattern);
-                if (matches) {
-                    const number = parseInt(matches[1].replace(/,/g, ''));
-                    if (number >= 1000 && number <= 1000000) {
-                        console.log('Found', type, 'SF:', number);
-                        return number;
+                const match = text.match(pattern);
+                if (match) {
+                    const rate = parseFloat(match[1]);
+                    // Sanity check for reasonable commercial rates
+                    if (rate >= 0.10 && rate <= 50.00) {
+                        console.log('Found rate:', rate);
+                        return rate;
                     }
                 }
             }
 
-            if (type === 'office') {
-                return 0;
-            }
-
-            console.log('No', type, 'square footage found');
-            return null;
-        }
-
-        function extractRate(text, type) {
-            const ratePatterns = [
-                /\$(\d+\.?\d*)\s*(?:\/|\s+per\s+)?SF/i,
-                /rate[:\s]*\$(\d+\.?\d*)/i,
-                /lease[:\s]*\$(\d+\.?\d*)/i,
-                /sublease[:\s]*\$(\d+\.?\d*)/i
-            ];
-
-            for (const pattern of ratePatterns) {
-                const match = text.match(pattern);
-                if (match) {
-                    return parseFloat(match[1]);
-                }
-            }
-
-            if (/contact.*broker|call.*broker|call.*rate/i.test(text)) {
+            // Check for "contact broker" indicators
+            if (/contact.*broker|call.*broker|call.*rate|broker.*rate/i.test(text)) {
+                console.log('Rate requires broker contact');
                 return null;
             }
 
+            console.log('No rate found');
             return null;
         }
 
         function extractOpEx(text) {
-            const opexPatterns = [
-                /op[\s]*ex[:\s]*\$(\d+\.?\d*)/i,
-                /operating[\s]*expense[:\s]*\$(\d+\.?\d*)/i,
-                /\$(\d+\.?\d*)\s*opex/i
+            const patterns = [
+                /op[\s]*ex[\s:]*\$(\d+\.?\d*)/i,
+                /operating[\s]*expense[\s:]*\$(\d+\.?\d*)/i,
+                /\$(\d+\.?\d*)\s*op[\s]*ex/i,
+                /opex[\s:]*\$(\d+\.?\d*)/i,
+                /operating[\s]*costs[\s:]*\$(\d+\.?\d*)/i
             ];
 
-            for (const pattern of opexPatterns) {
+            for (const pattern of patterns) {
                 const match = text.match(pattern);
                 if (match) {
-                    return parseFloat(match[1]);
+                    const opex = parseFloat(match[1]);
+                    if (opex >= 0 && opex <= 10) {
+                        return opex;
+                    }
                 }
             }
 
@@ -749,37 +1095,69 @@
         }
 
         function extractDockGrade(text) {
-            const dockPattern = /(\d+)\s*dock(?:\s*doors?)?/i;
-            const gradePattern = /(\d+)\s*grade(?:\s*doors?)?/i;
+            // Enhanced dock/grade extraction
+            const dockPatterns = [
+                /(\d+)\s*dock(?:\s*doors?|\s*high)?/i,
+                /(\d+)\s*(?:dock\s*)?doors?/i,
+                /dock[\s\w]*?(\d+)/i
+            ];
             
-            const dockMatch = text.match(dockPattern);
-            const gradeMatch = text.match(gradePattern);
+            const gradePatterns = [
+                /(\d+)\s*grade(?:\s*doors?|\s*level)?/i,
+                /(\d+)\s*(?:grade\s*)?level/i,
+                /grade[\s\w]*?(\d+)/i,
+                /(\d+)\s*drive[\s-]*in/i
+            ];
+            
+            let dockCount = 0;
+            let gradeCount = 0;
+            
+            // Find dock doors
+            for (const pattern of dockPatterns) {
+                const match = text.match(pattern);
+                if (match) {
+                    dockCount = Math.max(dockCount, parseInt(match[1]));
+                }
+            }
+            
+            // Find grade doors
+            for (const pattern of gradePatterns) {
+                const match = text.match(pattern);
+                if (match) {
+                    gradeCount = Math.max(gradeCount, parseInt(match[1]));
+                }
+            }
             
             let result = '';
-            if (dockMatch) result += dockMatch[1] + ' Dock';
-            if (gradeMatch) {
+            if (dockCount > 0) result += dockCount + ' Dock';
+            if (gradeCount > 0) {
                 if (result) result += ', ';
-                result += gradeMatch[1] + ' Grade';
+                result += gradeCount + ' Grade';
             }
             
             return result || 'Not specified';
         }
 
         function extractClearHeight(text) {
-            const heightPatterns = [
-                /clear[\s]*height[:\s]*(\d+['"]?)/i,
+            const patterns = [
+                /clear[\s]*height[\s:]*(\d+['"]?)/i,
                 /(\d+['"]?)\s*clear[\s]*height/i,
-                /height[:\s]*(\d+['"]?)/i
+                /height[\s:]*(\d+['"]?)/i,
+                /(\d+)\s*(?:foot|ft|')[\s]*clear/i,
+                /(\d+)\s*(?:foot|ft|')\s*ceiling/i
             ];
 
-            for (const pattern of heightPatterns) {
+            for (const pattern of patterns) {
                 const match = text.match(pattern);
                 if (match) {
                     let height = match[1];
-                    if (!height.includes("'") && !height.includes('"')) {
-                        height += "'";
+                    const num = parseInt(height);
+                    if (num >= 8 && num <= 50) {
+                        if (!height.includes("'") && !height.includes('"')) {
+                            height += "'";
+                        }
+                        return height;
                     }
-                    return height;
                 }
             }
 
@@ -787,19 +1165,28 @@
         }
 
         function extractNotes(text) {
-            const keywords = ['available', 'sprinkler', 'power', 'parking', 'access', 'sublease', 'esfr', 'led', 'fenced'];
+            const keywordGroups = {
+                availability: ['available', 'lease', 'sublease', 'immediate'],
+                systems: ['sprinkler', 'esfr', 'power', 'lighting', 'led'],
+                access: ['access', 'highway', 'interstate', 'airport', 'downtown', 'cbd'],
+                features: ['parking', 'fenced', 'secured', 'trailer', 'yard'],
+                building: ['end cap', 'tilt-up', 'concrete', 'steel', 'warehouse']
+            };
+            
             const notes = [];
+            const sentences = text.split(/[.!?]/).map(s => s.trim()).filter(s => s.length > 10 && s.length < 150);
             
-            const sentences = text.split(/[.!?]/).map(s => s.trim());
-            
-            for (const sentence of sentences) {
-                for (const keyword of keywords) {
-                    if (sentence.toLowerCase().includes(keyword) && sentence.length < 100) {
-                        if (!notes.some(note => note.toLowerCase().includes(keyword))) {
-                            notes.push(sentence);
-                            break;
+            for (const [category, keywords] of Object.entries(keywordGroups)) {
+                for (const sentence of sentences) {
+                    for (const keyword of keywords) {
+                        if (sentence.toLowerCase().includes(keyword.toLowerCase())) {
+                            if (!notes.some(note => note.toLowerCase().includes(keyword.toLowerCase()))) {
+                                notes.push(sentence);
+                                break;
+                            }
                         }
                     }
+                    if (notes.length >= 5) break; // Limit notes
                 }
             }
 
@@ -818,8 +1205,24 @@
                 debugContainer.innerHTML = `
                     <div class="debug-section">
                         <h4>Debug: PDF Text Extraction Summary</h4>
-                        <p><strong>Total characters extracted:</strong> ${text.length}</p>
-                        <p><strong>Total lines:</strong> ${lines.length}</p>
+                        <div class="parsing-stats">
+                            <div class="parsing-stat">
+                                <div class="parsing-stat-number">${text.length}</div>
+                                <div class="parsing-stat-label">Characters</div>
+                            </div>
+                            <div class="parsing-stat">
+                                <div class="parsing-stat-number">${lines.length}</div>
+                                <div class="parsing-stat-label">Lines</div>
+                            </div>
+                            <div class="parsing-stat">
+                                <div class="parsing-stat-number">${parsedListings.length}</div>
+                                <div class="parsing-stat-label">Properties</div>
+                            </div>
+                            <div class="parsing-stat">
+                                <div class="parsing-stat-number">${Math.round(parsedListings.reduce((sum, l) => sum + l.confidence, 0) / parsedListings.length * 100)}%</div>
+                                <div class="parsing-stat-label">Avg Confidence</div>
+                            </div>
+                        </div>
                         <p><strong>First 50 lines:</strong></p>
                         <div class="debug-text">${summary}</div>
                         <details style="margin-top: 15px;">
@@ -841,6 +1244,7 @@
                 parsedListings
                     .filter(l => l.shellRate !== null)
                     .reduce((sum, l) => sum + l.shellRate, 0) / withRates : 0;
+            const avgConfidence = Math.round(parsedListings.reduce((sum, l) => sum + l.confidence, 0) / parsedListings.length * 100);
 
             statsContainer.innerHTML = `
                 <h2 class="section-title">📈 Processing Summary</h2>
@@ -860,6 +1264,14 @@
                     <div class="stat-card">
                         <div class="stat-number">$${avgRate.toFixed(2)}</div>
                         <div class="stat-label">Avg Rate (w/ data)</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-number">${avgConfidence}%</div>
+                        <div class="stat-label">Avg Confidence</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-number">${withRates}</div>
+                        <div class="stat-label">With Rates</div>
                     </div>
                 </div>
             `;
@@ -881,37 +1293,45 @@
             const totalSF = (listing.shellSF || 0) + (listing.officeSF || 0);
             const monthlyRent = listing.shellRate && listing.shellSF ? listing.shellSF * listing.shellRate : null;
             
+            const confidenceClass = listing.confidence > 0.7 ? 'confidence-high' : 
+                                  listing.confidence > 0.4 ? 'confidence-medium' : 'confidence-low';
+            
             card.innerHTML = `
                 <div class="listing-header">
                     <div class="listing-title">${listing.name}</div>
+                    <div class="parsing-confidence ${confidenceClass}">
+                        ${Math.round(listing.confidence * 100)}% confidence
+                    </div>
                     <div class="listing-address">📍 ${listing.address}</div>
                 </div>
                 <div class="listing-details">
                     <div class="detail-item">
-                        <div class="detail-label">Total Square Feet</div>
-                        <div class="detail-value">${totalSF.toLocaleString()} SF</div>
-                    </div>
-                    <div class="detail-item">
+                        <div class="data-quality ${getDataQuality(listing.shellSF)}"></div>
                         <div class="detail-label">Shell SF</div>
                         <div class="detail-value">${(listing.shellSF || 0).toLocaleString()}</div>
                     </div>
                     <div class="detail-item">
+                        <div class="data-quality ${getDataQuality(listing.officeSF)}"></div>
                         <div class="detail-label">Office SF</div>
                         <div class="detail-value">${(listing.officeSF || 0).toLocaleString()}</div>
                     </div>
                     <div class="detail-item">
+                        <div class="data-quality ${getDataQuality(listing.shellRate)}"></div>
                         <div class="detail-label">Shell Rate</div>
                         <div class="detail-value">${listing.shellRate ? '$' + listing.shellRate.toFixed(2) + '/SF' : '📞 Contact Broker'}</div>
                     </div>
                     <div class="detail-item">
+                        <div class="data-quality ${getDataQuality(monthlyRent)}"></div>
                         <div class="detail-label">Monthly Rent</div>
                         <div class="detail-value">${monthlyRent ? '$' + monthlyRent.toLocaleString() : '📞 Contact Broker'}</div>
                     </div>
                     <div class="detail-item">
+                        <div class="data-quality ${getDataQuality(listing.dockGrade, 'text')}"></div>
                         <div class="detail-label">Loading</div>
                         <div class="detail-value">🚛 ${listing.dockGrade}</div>
                     </div>
                     <div class="detail-item">
+                        <div class="data-quality ${getDataQuality(listing.clearHeight, 'text')}"></div>
                         <div class="detail-label">Clear Height</div>
                         <div class="detail-value">📏 ${listing.clearHeight}</div>
                     </div>
@@ -919,10 +1339,26 @@
                         <div class="detail-label">Property Notes</div>
                         <div class="detail-value">📝 ${listing.notes}</div>
                     </div>
+                    <div class="detail-item">
+                        <div class="detail-label">Source File</div>
+                        <div class="detail-value">📄 ${listing.source}</div>
+                    </div>
                 </div>
             `;
             
             return card;
+        }
+
+        function getDataQuality(value, type = 'number') {
+            if (type === 'text') {
+                if (!value || value === 'Not specified' || value === 'Address not found') return 'quality-low';
+                if (value.length > 10) return 'quality-high';
+                return 'quality-medium';
+            }
+            
+            if (!value || value === 0) return 'quality-low';
+            if (value > 1000 || value > 1) return 'quality-high';
+            return 'quality-medium';
         }
 
         function showCSVPreview() {
@@ -950,6 +1386,8 @@
                             <th>Dock/Grade</th>
                             <th>Clear Height</th>
                             <th>Notes</th>
+                            <th>Confidence</th>
+                            <th>Source</th>
                         </tr>
                     </thead>
                     <tbody>
@@ -972,7 +1410,8 @@
             const headers = [
                 '#', 'Flyer', 'Address', 'Shell SF', 'Office SF', 'Shell Rate', 'Office Rate', 'OpEx',
                 'Monthly Base Rent', 'Monthly Blended Rate', 'Annual Blended Rate', 
-                'Gross Monthly Rent', 'Gross Blended Rate', 'Dock/Grade', 'Clear Height', 'Notes'
+                'Gross Monthly Rent', 'Gross Blended Rate', 'Dock/Grade', 'Clear Height', 'Notes',
+                'Confidence %', 'Source File'
             ];
 
             const csvData = [headers];
@@ -1006,7 +1445,9 @@
                     grossBlendedRate > 0 ? '$' + grossBlendedRate.toFixed(2) : 'TBD',
                     listing.dockGrade,
                     listing.clearHeight,
-                    listing.notes
+                    listing.notes,
+                    Math.round(listing.confidence * 100) + '%',
+                    listing.source
                 ];
 
                 csvData.push(row);
@@ -1018,10 +1459,10 @@
         function exportToCSV() {
             const csvData = generateCSVData();
             const csvContent = csvData.map(row => 
-                row.map(cell => '"' + cell + '"').join(',')
+                row.map(cell => '"' + String(cell).replace(/"/g, '""') + '"').join(',')
             ).join('\n');
 
-            const blob = new Blob([csvContent], { type: 'text/csv' });
+            const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
             const url = window.URL.createObjectURL(blob);
             const a = document.createElement('a');
             a.href = url;
